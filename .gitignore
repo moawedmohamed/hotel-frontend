@@ -14,7 +14,8 @@ build/
 .vite/
 .temp/
 .tmp/
-./img
+.img/
+.images/
 
 # Environment files
 .env
