@@ -8,7 +8,7 @@ interface RouteGuardProps {
 
 export const ProtectedRoute = ({ children }: RouteGuardProps) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-
+  console.log(isAuthenticated)
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }

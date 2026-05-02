@@ -4,16 +4,16 @@ import { HomePage } from "../pages/home";
 import { ContactPage } from "../pages/contact";
 import { RouteErrorPage } from "../pages/error";
 import { VerifyEmailPage } from "../features/auth/components/VerifyEmail";
-import { PublicRoute } from "./routeGuards";
+import { ProtectedRoute, PublicRoute } from "./routeGuards";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     errorElement: <RouteErrorPage />,
     element: (
-      <PublicRoute>
+      <ProtectedRoute>
         <HomePage />
-      </PublicRoute>
+      </ProtectedRoute>
     ),
   },
   {
