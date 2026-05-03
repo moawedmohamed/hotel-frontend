@@ -81,7 +81,6 @@ const experienceGallery = [
 export const HomePage = () => {
   return (
     <div className="min-h-screen bg-[#fbf7f1] text-[#1f1f1f]">
-      <Navbar />
       <section className="relative min-h-[100vh] overflow-hidden">
         <div className="absolute inset-0">
           <img
@@ -298,7 +297,6 @@ export const HomePage = () => {
           </div>
         </div>
       </section>
-      <Footer />
     </div>
   );
 };
