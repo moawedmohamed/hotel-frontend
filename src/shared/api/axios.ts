@@ -7,19 +7,27 @@ const axiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
 });
-
+axiosInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+})
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("/users/refresh")
+    ) {
       originalRequest._retry = true;
 
       try {
         const refreshToken = localStorage.getItem("refreshToken");
 
-        const res = await axios.post("/users/refresh", {
+        const res = await axiosInstance.post("/users/refresh", {
           refreshToken,
         });
 
@@ -35,6 +43,7 @@ axiosInstance.interceptors.response.use(
 
         return axiosInstance(originalRequest);
       } catch (err: unknown) {
+        console.log(err)
         localStorage.removeItem("token");
         localStorage.removeItem("refreshToken");
         window.location.href = "/auth";

@@ -6,9 +6,6 @@ import {
   UserRound,
   Headphones,
 } from "lucide-react";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-
 const heroImage = "/src/img/Gemini_Generated_Image_ukhq3sukhq3sukhq.png";
 const suiteImage = "/src/img/Gemini_Generated_Image_53vdx353vdx353vd.png";
 const deluxeImage = "/src/img/Gemini_Generated_Image_64361v64361v6436.png";

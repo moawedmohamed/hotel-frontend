@@ -1,11 +1,14 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import { AuthPage } from "../pages/auth";
 import { HomePage } from "../pages/home";
 import { ContactPage } from "../pages/contact";
 import { RouteErrorPage } from "../pages/error";
+import { NotFoundPage } from "../pages/not-found";
 import { VerifyEmailPage } from "../features/auth/components/VerifyEmail";
 import { ProtectedRoute, PublicRoute } from "./routeGuards";
 import Layout from "../pages/home/components/Layout";
+import SuitePage from "../pages/suite/SuitePage";
+import RoomDetailsPage from "../pages/suite/RoomDetailsPage";
 
 export const router = createBrowserRouter([
   {
@@ -14,7 +17,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       {
-        path: "/",
+        index: true,
         errorElement: <RouteErrorPage />,
         element: (
           <ProtectedRoute>
@@ -23,7 +26,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/auth",
+        path: "auth",
         errorElement: <RouteErrorPage />,
         element: (
           <PublicRoute>
@@ -32,7 +35,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/auth/verify-email",
+        path: "auth/verify-email",
         errorElement: <RouteErrorPage />,
         element: (
           <PublicRoute>
@@ -41,7 +44,34 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: "/contact",
+        path: "contact",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <ContactPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "rooms",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <SuitePage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "room/:roomId",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <RoomDetailsPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "experience",
         errorElement: <RouteErrorPage />,
         element: (
           <PublicRoute>
@@ -51,7 +81,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "*",
-        element: <Navigate to="/auth" replace />,
+        element: <NotFoundPage />,
       },
     ],
   },

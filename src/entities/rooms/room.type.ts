@@ -1,5 +1,5 @@
 export interface Room {
-    roomId: number;
+    id: number;
     title: string;
     price: number;
     capacity: number;
@@ -7,5 +7,6 @@ export interface Room {
     hotelId: number;
     type: string;
     description: string;
+    isAvailable: boolean;
     images: string[];
 }

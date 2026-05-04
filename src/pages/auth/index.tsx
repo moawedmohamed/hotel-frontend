@@ -1,6 +1,6 @@
 import { Facebook } from "lucide-react";
-import loginVisual from "../../images/Pasted image.png";
-import registerVisual from "../../images/Pasted image (2).png";
+import loginVisual from "../../img/Gemini_Generated_Image_da896kda896kda89.png";
+import registerVisual from "../../img/Gemini_Generated_Image_jzp2fljzp2fljzp2.png";
 import { LoginForm } from "../../features/auth/components/LoginForm";
 import { RegisterForm } from "../../features/auth/components/RegisterForm";
 import {
