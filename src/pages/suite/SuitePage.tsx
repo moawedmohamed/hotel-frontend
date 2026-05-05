@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import AsideFilter from "../../features/room/components/AsideFilter";
 import SuiteSkeleton from "../../features/room/components/SuiteSkeleton";
 import { useGetRooms } from "../../features/room/hooks/useGetRooms";
-import type { RoomGroup, RoomLike } from "../../types";
+import { useState } from "react";
 const fallbackImage = "/src/img/Gemini_Generated_Image_h92zbih92zbih92z.png";
 
 const formatPrice = (value: number | string | undefined) => {
@@ -13,22 +13,17 @@ const formatPrice = (value: number | string | undefined) => {
 };
 
 const SuitePage = () => {
+  const [page, setPage] = useState(1);
   const navigate = useNavigate();
-  const { data, isLoading, isError } = useGetRooms();
-  const rawData = data as unknown;
-  const isGrouped =
-    Array.isArray(rawData) &&
-    rawData.length > 0 &&
-    typeof (rawData[0] as { rooms?: unknown }).rooms !== "undefined";
-
-  const rooms =
-    (isGrouped
-      ? (rawData as RoomGroup[]).flatMap((group) => group.rooms ?? [])
-      : (rawData as RoomLike[])) ?? [];
-
+  const limit = 5;
+  const { data, isLoading, isError } = useGetRooms(page, limit);
+  const rawData = data;
+  const rooms = rawData?.data.flatMap((group) => group.rooms) ?? [];
   const featuredRoom = rooms[0];
   const featuredUnavailable = featuredRoom?.isAvailable === false;
   const gridRooms = rooms.slice(1);
+  const hasPrevPage = page > 1;
+  const hasNextPage = rooms.length >= limit;
 
   const suitesCountLabel = `${rooms.length} Suites available for your dates`;
 
@@ -153,10 +148,10 @@ const SuitePage = () => {
                             </span>
                             <button
                               onClick={() => {
-                                console.log(room)
-                                console.log('rooms')
+                                console.log(room);
+                                console.log("rooms");
                                 navigate(`/room/${room.id}`);
-                                console.log('first')
+                                console.log("first");
                               }}
                               className="text-xs font-semibold uppercase tracking-[0.3em] text-[#c9a46a] transition hover:text-[#2b241c]"
                             >
@@ -167,6 +162,32 @@ const SuitePage = () => {
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {!isLoading && !isError && rooms.length >= 0 && (
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#eadcc7] bg-[#fffaf4] px-5 py-4 text-sm text-[#6b5d4f]">
+                  <div className="text-xs uppercase tracking-[0.3em] text-[#c9a46a]">
+                    Page {page}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                      disabled={!hasPrevPage}
+                      className="rounded-full border border-[#e6d6c3] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#2b241c] transition hover:border-[#c9a46a] hover:text-[#1f1f1f] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPage((prev) => prev + 1)}
+                      disabled={!hasNextPage}
+                      className="rounded-full bg-[#c9a46a] px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#2b241c] transition hover:bg-[#d7b783] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
