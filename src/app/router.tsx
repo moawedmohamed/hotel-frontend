@@ -9,6 +9,7 @@ import { ProtectedRoute, PublicRoute } from "./routeGuards";
 import Layout from "../pages/home/components/Layout";
 import SuitePage from "../pages/suite/SuitePage";
 import RoomDetailsPage from "../pages/suite/RoomDetailsPage";
+import { ProfilePage } from "../pages/profile";
 
 export const router = createBrowserRouter([
   {
@@ -59,6 +60,15 @@ export const router = createBrowserRouter([
           <PublicRoute>
             <SuitePage />
           </PublicRoute>
+        ),
+      },
+      {
+        path: "profile",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
         ),
       },
       {

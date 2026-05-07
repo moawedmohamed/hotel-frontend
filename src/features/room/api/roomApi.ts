@@ -1,14 +1,24 @@
 import type { Room } from "../../../entities/rooms/room.type"
+import type { RoomFilters } from "../../../interfaces"
 import axiosInstance from "../../../shared/api/axios"
 import type { RoomsApiResponse } from "../../../types"
 
 export const RoomApi = {
 
-    getRooms: async (page: number, limit: number): Promise<RoomsApiResponse> => {
+    getRooms: async (page: number, limit: number, filters?: RoomFilters): Promise<RoomsApiResponse> => {
         const res = await axiosInstance.get<RoomsApiResponse>('/rooms', {
             params: {
                 page,
-                limit
+                limit,
+                minPrice: filters?.minPrice,
+                maxPrice: filters?.maxPrice,
+                checkIn: filters?.checkIn,
+                checkOut: filters?.checkOut,
+                categories: filters?.categories,
+                amenities: filters?.amenities,
+            },
+            paramsSerializer: {
+                indexes: null
             }
         })
         return res.data

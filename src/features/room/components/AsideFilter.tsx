@@ -1,5 +1,40 @@
+import type { RoomFilters } from "../../../interfaces";
 
-const AsideFilter = () => {
+interface AsideFilterProps {
+  filters: RoomFilters;
+
+  setFilters: React.Dispatch<React.SetStateAction<RoomFilters>>;
+
+  onApplyFilters: () => void;
+}
+
+const AsideFilter = ({
+  filters,
+  setFilters,
+  onApplyFilters,
+}: AsideFilterProps) => {
+  const handleCategoryChange = (categories: string) => {
+    setFilters((prev) => {
+      const exist = prev.categories?.includes(categories);
+      return {
+        ...prev,
+        categories: exist
+          ? prev.categories?.filter((c) => c !== categories)
+          : [...(prev.categories ?? []), categories],
+      };
+    });
+  };
+  const handleAmenityChange = (amenities: string) => {
+    setFilters((prev) => {
+      const exist = prev.amenities?.includes(amenities);
+      return {
+        ...prev,
+        amenities: exist
+          ? prev.amenities?.filter((a) => a !== amenities)
+          : [...(prev.amenities ?? []), amenities],
+      };
+    });
+  };
   return (
     <aside className="self-start rounded-3xl bg-[#f2e9de] p-6 text-[#2d2a26] shadow-sm">
       <div className="space-y-6">
@@ -21,14 +56,26 @@ const AsideFilter = () => {
               Check In
               <input
                 type="date"
-                className="mt-2 w-full text-sm text-[#2d2a26]"
+                value={filters.checkIn}
+                onChange={(e) =>
+                  setFilters({
+                    ...filters,
+                    checkIn: e.target.value,
+                  })
+                }
               />
             </label>
             <label className="rounded-2xl border border-[#e0d4c6] bg-white px-4 py-3 text-xs text-[#6a5b4b]">
               Check Out
               <input
                 type="date"
-                className="mt-2 w-full text-sm text-[#2d2a26]"
+                value={filters.checkOut}
+                onChange={(e) =>
+                  setFilters({
+                    ...filters,
+                    checkOut: e.target.value,
+                  })
+                }
               />
             </label>
           </div>
@@ -40,14 +87,37 @@ const AsideFilter = () => {
           </p>
           <div className="mt-4 space-y-3">
             <div className="flex items-center justify-between text-xs text-[#6a5b4b]">
-              <span>$450</span>
-              <span>$2,500+</span>
+              <span>${filters.minPrice}</span>
+              <span>${filters.maxPrice}+</span>
             </div>
             <input
               type="range"
-              min="450"
+              min="50"
               max="2500"
-              defaultValue="1800"
+              value={filters.minPrice}
+              onChange={(e) => {
+                const value = Number(e.currentTarget.value);
+                setFilters((prev) => ({
+                  ...prev,
+                  minPrice: Math.min(value, filters.maxPrice ?? value),
+                }));
+              }}
+              className="w-full accent-[#1f1f1f]"
+            />
+          </div>
+          <div className="mt-4 space-y-3">
+            <input
+              type="range"
+              min="50"
+              max="2500"
+              value={filters.maxPrice}
+              onChange={(e) => {
+                const value = Number(e.currentTarget.value);
+                setFilters((prev) => ({
+                  ...prev,
+                  maxPrice: Math.max(value, filters.minPrice ?? value),
+                }));
+              }}
               className="w-full accent-[#1f1f1f]"
             />
           </div>
@@ -58,17 +128,17 @@ const AsideFilter = () => {
             Room Category
           </p>
           <div className="mt-3 space-y-2 text-sm text-[#2d2a26]">
-            {[
-              "Royal Penthouse",
-              "Executive Suites",
-              "Terrace Garden Rooms",
-              "Heritage Wings",
-            ].map((label) => (
+            {["Suite", "Single", "Double"].map((label) => (
               <label
                 key={label}
                 className="flex items-center gap-3 rounded-2xl border border-transparent px-2 py-1 hover:border-[#e0d4c6]"
               >
-                <input type="checkbox" className="accent-[#1f1f1f]" />
+                <input
+                  type="checkbox"
+                  className="accent-[#1f1f1f]"
+                  checked={filters.categories?.includes(label)}
+                  onChange={() => handleCategoryChange(label)}
+                />
                 {label}
               </label>
             ))}
@@ -81,22 +151,33 @@ const AsideFilter = () => {
           </p>
           <div className="mt-3 space-y-2 text-sm text-[#2d2a26]">
             {[
-              "Private Infinity Pool",
-              "In-room Spa Services",
-              "Butler Service 24/7",
+              "High-speed WiFi",
+              "Air conditioning",
+              "Luxury spa",
+              "Private pool",
+              "Concierge",
+              "Daily housekeeping",
             ].map((label) => (
               <label
                 key={label}
                 className="flex items-center gap-3 rounded-2xl border border-transparent px-2 py-1 hover:border-[#e0d4c6]"
               >
-                <input type="checkbox" className="accent-[#1f1f1f]" />
+                <input
+                  type="checkbox"
+                  className="accent-[#1f1f1f]"
+                  checked={filters.amenities?.includes(label)}
+                  onChange={() => handleAmenityChange(label)}
+                />
                 {label}
               </label>
             ))}
           </div>
         </div>
 
-        <button className="w-full rounded-full bg-[#1f1f1f] px-4 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-[#2f2f2f]">
+        <button
+          onClick={onApplyFilters}
+          className="w-full cursor-pointer rounded-full bg-[#1f1f1f] px-4 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-[#2f2f2f]"
+        >
           Apply Filters
         </button>
       </div>

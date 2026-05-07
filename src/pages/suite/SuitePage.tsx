@@ -3,6 +3,7 @@ import AsideFilter from "../../features/room/components/AsideFilter";
 import SuiteSkeleton from "../../features/room/components/SuiteSkeleton";
 import { useGetRooms } from "../../features/room/hooks/useGetRooms";
 import { useState } from "react";
+import type { RoomFilters } from "../../interfaces";
 const fallbackImage = "/src/img/Gemini_Generated_Image_h92zbih92zbih92z.png";
 
 const formatPrice = (value: number | string | undefined) => {
@@ -13,10 +14,24 @@ const formatPrice = (value: number | string | undefined) => {
 };
 
 const SuitePage = () => {
+  const [filters, setFilters] = useState<RoomFilters>({
+    minPrice: 50,
+    maxPrice: 2500,
+    categories: [] as string[],
+    amenities: [] as string[],
+    checkIn: "",
+    checkOut: "",
+  });
+  const [appliedFilters, setAppliedFilters] = useState<RoomFilters>(filters);
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const limit = 5;
-  const { data, isLoading, isError } = useGetRooms(page, limit);
+  const { data, isLoading, isError, error } = useGetRooms(
+    page,
+    limit,
+    appliedFilters,
+  );
+  console.log(error);
   const rawData = data;
   const rooms = rawData?.data.flatMap((group) => group.rooms) ?? [];
   const featuredRoom = rooms[0];
@@ -24,14 +39,25 @@ const SuitePage = () => {
   const gridRooms = rooms.slice(1);
   const hasPrevPage = page > 1;
   const hasNextPage = rooms.length >= limit;
-
+  console.log(filters.minPrice);
   const suitesCountLabel = `${rooms.length} Suites available for your dates`;
 
   return (
     <div className="min-h-screen bg-[#f8f4ee] text-[#1f1f1f]">
       <div className="mx-auto max-w-[1680px] px-4 pb-20 pt-28 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[420px_1fr]">
-          <AsideFilter />
+          <AsideFilter
+            filters={filters}
+            setFilters={setFilters}
+            onApplyFilters={() => {
+              setAppliedFilters({
+                ...filters,
+                categories: [...(filters.categories ?? [])],
+                amenities: [...(filters.amenities ?? [])],
+              });
+              setPage(1);
+            }}
+          />
           <main>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
