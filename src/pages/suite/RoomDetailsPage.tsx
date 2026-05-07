@@ -47,6 +47,15 @@ const RoomDetailsPage = () => {
 
   const images = room?.images?.length ? room.images : [fallbackImage];
   const availabilityLabel = room?.isAvailable ? "Available" : "Maintenance";
+  const amenities = room?.amenities ?? [];
+  const amenityIconMap: Record<string, typeof Wifi> = {
+    "High-speed WiFi": Wifi,
+    "Air conditioning": Wind,
+    "Luxury spa": Sparkles,
+    "Private pool": Shield,
+    Concierge: Star,
+    "Daily housekeeping": CheckCircle,
+  };
 
  
 
@@ -177,22 +186,24 @@ const RoomDetailsPage = () => {
             <div className="rounded-3xl border border-[#e6d6c3] bg-white/70 p-6 shadow-[0_20px_40px_-35px_rgba(120,84,44,0.4)]">
               <h3 className="text-lg font-semibold">Amenities</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  { label: "High-speed WiFi", icon: Wifi },
-                  { label: "Air conditioning", icon: Wind },
-                  { label: "Luxury spa", icon: Sparkles },
-                  { label: "Private pool", icon: Shield },
-                  { label: "Concierge", icon: Star },
-                  { label: "Daily housekeeping", icon: CheckCircle },
-                ].map((amenity) => (
-                  <div
-                    key={amenity.label}
-                    className="flex items-center gap-3 rounded-2xl border border-[#eadcc7] bg-[#fffaf4] px-4 py-3 text-sm"
-                  >
-                    <amenity.icon className="h-4 w-4 text-[#c9a46a]" />
-                    {amenity.label}
+                {amenities.length === 0 ? (
+                  <div className="rounded-2xl border border-[#eadcc7] bg-[#fffaf4] px-4 py-3 text-sm text-[#6b5d4f]">
+                    No amenities available.
                   </div>
-                ))}
+                ) : (
+                  amenities.map((amenity) => {
+                    const AmenityIcon = amenityIconMap[amenity] ?? CheckCircle;
+                    return (
+                      <div
+                        key={amenity}
+                        className="flex items-center gap-3 rounded-2xl border border-[#eadcc7] bg-[#fffaf4] px-4 py-3 text-sm"
+                      >
+                        <AmenityIcon className="h-4 w-4 text-[#c9a46a]" />
+                        {amenity}
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
 
