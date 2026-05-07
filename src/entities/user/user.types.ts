@@ -3,7 +3,7 @@ export interface User {
   email: string;
   firstName?: string;
   lastName?: string;
-  name?: string;
+  username?: string;
   isVerified: boolean;
   createdAt?: string;
   updatedAt?: string;
