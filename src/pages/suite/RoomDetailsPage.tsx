@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   CalendarDays,
@@ -11,6 +11,8 @@ import {
   Wind,
 } from "lucide-react";
 import { GetRoomById } from "../../features/room/hooks/useGetRoomById";
+import { GuestSlideOver } from "../../features/guest/components/GuestSlideOver";
+import { useBookingStore } from "../../features/guest/store/bookingStore";
 import type { RoomDetails } from "../../types";
 
 const fallbackImage = "/src/img/Gemini_Generated_Image_h92zbih92zbih92z.png";
@@ -36,14 +38,27 @@ const RoomDetailsPage = () => {
   const room = data as RoomDetails | undefined;
 
   const [activeImage, setActiveImage] = useState(0);
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
+  const [isGuestOpen, setIsGuestOpen] = useState(false);
+  const { checkIn, checkOut, setBooking } = useBookingStore();
 
-  const nights = useMemo(() => calcNights(checkIn, checkOut), [checkIn, checkOut]);
+  const nights = useMemo(
+    () => calcNights(checkIn, checkOut),
+    [checkIn, checkOut],
+  );
   const totalPrice = useMemo(() => {
     if (!room?.price || nights === 0) return 0;
     return Number(room.price) * nights;
   }, [room?.price, nights]);
+
+  useEffect(() => {
+    if (room?.id) {
+      setBooking({ roomId: room.id });
+    }
+  }, [room?.id, setBooking]);
+
+  useEffect(() => {
+    setBooking({ totalPrice });
+  }, [totalPrice, setBooking]);
 
   const images = room?.images?.length ? room.images : [fallbackImage];
   const availabilityLabel = room?.isAvailable ? "Available" : "Maintenance";
@@ -56,8 +71,6 @@ const RoomDetailsPage = () => {
     Concierge: Star,
     "Daily housekeeping": CheckCircle,
   };
-
- 
 
   const reviews = [
     {
@@ -147,13 +160,17 @@ const RoomDetailsPage = () => {
                     {availabilityLabel}
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold">{room.title}</h2>
-                  <p className="mt-3 text-sm text-[#6b5d4f]">{room.description}</p>
+                  <p className="mt-3 text-sm text-[#6b5d4f]">
+                    {room.description}
+                  </p>
                 </div>
                 <div className="rounded-2xl border border-[#f0e2cf] bg-[#f8eedf]/80 px-4 py-3 text-right">
                   <p className="text-xs uppercase tracking-[0.3em] text-[#7a5a2e]">
                     From
                   </p>
-                  <p className="text-2xl font-semibold">${formatPrice(room.price)}</p>
+                  <p className="text-2xl font-semibold">
+                    ${formatPrice(room.price)}
+                  </p>
                   <p className="text-xs text-[#6b5d4f]">per night</p>
                 </div>
               </div>
@@ -162,21 +179,29 @@ const RoomDetailsPage = () => {
                 <div className="flex items-center gap-3 rounded-2xl border border-[#eadcc7] bg-white/70 px-4 py-3">
                   <Users className="h-5 w-5 text-[#c9a46a]" />
                   <div>
-                    <p className="text-xs uppercase tracking-[0.25em] text-[#c9a46a]">Capacity</p>
-                    <p className="text-sm font-semibold">{room.capacity} Guests</p>
+                    <p className="text-xs uppercase tracking-[0.25em] text-[#c9a46a]">
+                      Capacity
+                    </p>
+                    <p className="text-sm font-semibold">
+                      {room.capacity} Guests
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-2xl border border-[#eadcc7] bg-white/70 px-4 py-3">
                   <Sparkles className="h-5 w-5 text-[#c9a46a]" />
                   <div>
-                    <p className="text-xs uppercase tracking-[0.25em] text-[#c9a46a]">Type</p>
+                    <p className="text-xs uppercase tracking-[0.25em] text-[#c9a46a]">
+                      Type
+                    </p>
                     <p className="text-sm font-semibold">{room.type}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-2xl border border-[#eadcc7] bg-white/70 px-4 py-3">
                   <CheckCircle className="h-5 w-5 text-[#c9a46a]" />
                   <div>
-                    <p className="text-xs uppercase tracking-[0.25em] text-[#c9a46a]">Status</p>
+                    <p className="text-xs uppercase tracking-[0.25em] text-[#c9a46a]">
+                      Status
+                    </p>
                     <p className="text-sm font-semibold">{availabilityLabel}</p>
                   </div>
                 </div>
@@ -218,9 +243,14 @@ const RoomDetailsPage = () => {
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-semibold">{review.name}</p>
                       <div className="flex items-center gap-1">
-                        {Array.from({ length: review.rating }).map((_, index) => (
-                          <Star key={index} className="h-3.5 w-3.5 text-[#c9a46a]" />
-                        ))}
+                        {Array.from({ length: review.rating }).map(
+                          (_, index) => (
+                            <Star
+                              key={index}
+                              className="h-3.5 w-3.5 text-[#c9a46a]"
+                            />
+                          ),
+                        )}
                       </div>
                     </div>
                     <p className="mt-3 text-sm text-[#6b5d4f]">{review.text}</p>
@@ -241,7 +271,9 @@ const RoomDetailsPage = () => {
                     <input
                       type="date"
                       value={checkIn}
-                      onChange={(event) => setCheckIn(event.target.value)}
+                      onChange={(event) =>
+                        setBooking({ checkIn: event.target.value })
+                      }
                       className="w-full bg-transparent text-sm text-[#2b241c] outline-none"
                     />
                   </div>
@@ -253,7 +285,9 @@ const RoomDetailsPage = () => {
                     <input
                       type="date"
                       value={checkOut}
-                      onChange={(event) => setCheckOut(event.target.value)}
+                      onChange={(event) =>
+                        setBooking({ checkOut: event.target.value })
+                      }
                       className="w-full bg-transparent text-sm text-[#2b241c] outline-none"
                     />
                   </div>
@@ -275,7 +309,14 @@ const RoomDetailsPage = () => {
                 </div>
               </div>
 
-              <button className="mt-6 w-full rounded-full bg-[#c9a46a] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#2b241c] transition hover:bg-[#d7b783]">
+              <button
+                type="button"
+                onClick={() => {
+                  setBooking({ roomId: room.id, totalPrice });
+                  setIsGuestOpen(true);
+                }}
+                className="mt-6 w-full rounded-full bg-[#c9a46a] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#2b241c] transition hover:bg-[#d7b783]"
+              >
                 Reserve Now
               </button>
               <p className="mt-3 text-xs text-[#6b5d4f]">
@@ -287,6 +328,10 @@ const RoomDetailsPage = () => {
           </aside>
         </section>
       </div>
+      <GuestSlideOver
+        isOpen={isGuestOpen}
+        onClose={() => setIsGuestOpen(false)}
+      />
     </div>
   );
 };

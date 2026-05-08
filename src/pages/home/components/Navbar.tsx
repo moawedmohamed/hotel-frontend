@@ -6,7 +6,8 @@ const Navbar = () => {
   const { data: user } = useGetProfile();
   const navigate = useNavigate();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
-  const displayName = user?.username || user?.email;
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const displayName = fullName || user?.username || user?.email;
   const initials =
     displayName
       ?.split(" ")
