@@ -1,22 +1,26 @@
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { AlertCircle, X } from "lucide-react";
 import type { AxiosError } from "axios";
 import { useCreateGuest } from "../hooks/useCreateGuest";
 import { useBookingStore } from "../store/bookingStore";
 import type { CreateGuestPayload } from "../types/guest.types";
+import { useCreateReservation } from "../../reservation/hooks/useCreateReservation";
+import { useAuthStore } from "../../auth/store/authStore";
 
 interface ApiError {
   message?: string;
 }
 
-const resolveError = (error: unknown): string => {
+const resolveError = (error: unknown, fallback: string): string => {
   const axiosError = error as AxiosError<ApiError>;
-  return (
-    axiosError.response?.data?.message ||
-    axiosError.message ||
-    "Unable to submit guest details. Please try again."
-  );
+  return axiosError.response?.data?.message || axiosError.message || fallback;
 };
+
+const truncateMessage = (message: string, maxLength = 140) =>
+  message.length > maxLength
+    ? `${message.slice(0, maxLength - 3)}...`
+    : message;
 
 const formatPrice = (value: number) =>
   Number.isFinite(value) ? new Intl.NumberFormat("en-US").format(value) : "0";
@@ -28,25 +32,76 @@ interface GuestSlideOverProps {
 
 export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
   const { mutateAsync, isPending, error, isSuccess, reset } = useCreateGuest();
+  const {
+    mutateAsync: createReservation,
+    isPending: isPendingReservation,
+    error: errorReservation,
+    isSuccess: isSuccessReservation,
+    reset: resetReservation,
+  } = useCreateReservation();
   const { checkIn, checkOut, totalPrice, roomId } = useBookingStore();
-
+  const user = useAuthStore((state) => state.user);
   const {
     register,
     handleSubmit,
     formState: { errors },
+    setValue,
+    getValues,
     reset: resetForm,
   } = useForm<CreateGuestPayload>();
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !user) return;
+
+    const current = getValues();
+    const derivedName = [user.username].filter(Boolean).join(" ").trim();
+    const fallbackName = user.username?.trim();
+    const resolvedName = derivedName || fallbackName;
+
+    if (!current.username && resolvedName) {
+      setValue("username", resolvedName);
+    }
+
+    if (!current.email && user.email) {
+      setValue("email", user.email);
+    }
+    setFormError(null);
+  }, [getValues, isOpen, setValue, user]);
 
   const onSubmit = async (data: CreateGuestPayload) => {
     try {
-      await mutateAsync(data);
+      setFormError(null);
+      if (!roomId || !checkIn || !checkOut) {
+        setFormError("Select room, check-in, and check-out to continue.");
+        return;
+      }
+
+      const guest = await mutateAsync(data);
+      if (guest?.id && roomId && checkIn && checkOut) {
+        await createReservation({
+          guestId: Number(guest.id),
+          roomId,
+          checkIn: new Date(checkIn),
+          checkOut: new Date(checkOut),
+        });
+      }
       resetForm();
     } catch {
       // Error is handled by mutation state
     }
   };
 
-  const errorMessage = error ? resolveError(error) : null;
+  const guestErrorMessage = error
+    ? truncateMessage(
+        resolveError(error, "Guest details were not saved. Please try again."),
+      )
+    : null;
+  const reservationErrorMessage = errorReservation
+    ? truncateMessage(
+        resolveError(errorReservation, "Reservation failed. Please try again."),
+      )
+    : null;
 
   if (!isOpen) return null;
 
@@ -56,6 +111,7 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
         type="button"
         onClick={() => {
           reset();
+          resetReservation();
           onClose();
         }}
         className="absolute inset-0 bg-[#1e1a14]/60 backdrop-blur-sm"
@@ -76,6 +132,7 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             type="button"
             onClick={() => {
               reset();
+              resetReservation();
               onClose();
             }}
             className="rounded-full border border-[#eadcc7] bg-white p-2 text-[#7a5a2e] transition hover:border-[#c9a46a] hover:text-[#2b241c]"
@@ -105,17 +162,85 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             </div>
           </div>
 
-          {errorMessage && (
-            <div
-              className="flex items-center gap-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600"
-              onClick={reset}
-            >
-              <AlertCircle className="h-4 w-4" />
-              <span>{errorMessage}</span>
+          {formError && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
+                      Booking details required
+                    </p>
+                    <p className="mt-1">{formError}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormError(null)}
+                  className="rounded-full border border-amber-200 bg-white p-1 text-amber-700 transition hover:border-amber-300"
+                  aria-label="Dismiss booking warning"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
             </div>
           )}
 
-          {isSuccess && (
+          {guestErrorMessage && (
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-600">
+                      Guest details failed
+                    </p>
+                    <p className="mt-1">{guestErrorMessage}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="rounded-full border border-red-200 bg-white p-1 text-red-600 transition hover:border-red-300"
+                  aria-label="Dismiss guest error"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {reservationErrorMessage && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600">
+                      Reservation failed
+                    </p>
+                    <p className="mt-1">{reservationErrorMessage}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetReservation}
+                  className="rounded-full border border-rose-200 bg-white p-1 text-rose-600 transition hover:border-rose-300"
+                  aria-label="Dismiss reservation error"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {isSuccessReservation && (
+            <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+              Reservation confirmed. We will contact you shortly.
+            </div>
+          )}
+
+          {isSuccess && !isSuccessReservation && (
             <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
               Guest profile saved. We will contact you shortly.
             </div>
@@ -129,7 +254,7 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
                   type="text"
                   className="mt-2 w-full rounded-2xl border border-[#eadcc7] bg-white px-4 py-3 text-sm text-[#2b241c] outline-none transition focus:border-[#c9a46a]"
                   placeholder="Isabella Sterling"
-                  {...register("fullName", {
+                  {...register("username", {
                     required: "Full name is required",
                     minLength: {
                       value: 2,
@@ -141,9 +266,9 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
                     },
                   })}
                 />
-                {errors.fullName && (
+                {errors.username && (
                   <p className="mt-1 text-xs text-red-500">
-                    {errors.fullName.message}
+                    {errors.username.message}
                   </p>
                 )}
               </label>
@@ -274,9 +399,11 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             <button
               type="submit"
               className="w-full rounded-full bg-[#c9a46a] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#2b241c] transition hover:bg-[#d7b783] disabled:opacity-60"
-              disabled={isPending}
+              disabled={isPending || isPendingReservation}
             >
-              {isPending ? "Saving..." : "Confirm Reservation"}
+              {isPending || isPendingReservation
+                ? "Saving..."
+                : "Confirm Reservation"}
             </button>
           </form>
         </div>

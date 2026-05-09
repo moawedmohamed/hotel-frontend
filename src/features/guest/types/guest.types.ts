@@ -1,5 +1,5 @@
 export interface CreateGuestPayload {
-    fullName: string;
+    username: string;
     email: string;
     phoneNumber: string;
     nationality?: string;
