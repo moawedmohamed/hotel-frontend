@@ -66,7 +66,6 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
     if (!current.email && user.email) {
       setValue("email", user.email);
     }
-    setFormError(null);
   }, [getValues, isOpen, setValue, user]);
 
   const onSubmit = async (data: CreateGuestPayload) => {
