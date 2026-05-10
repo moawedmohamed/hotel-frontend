@@ -16,3 +16,10 @@ export interface RoomFilters {
 export interface FilterProps {
     onApplyFilters: (filters: RoomFilters) => void;
 }
+
+export interface reservationData {
+    guestId:number
+    roomId: number
+    checkIn: Date
+    checkOut: Date
+}
