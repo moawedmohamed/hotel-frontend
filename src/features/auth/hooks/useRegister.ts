@@ -18,7 +18,7 @@ export const useRegister = () => {
       const payload = {
         email: data.email,
         password: data.password,
-        name: data.fullname,
+        username: data.username,
       };
 
       return authApi.register(payload);

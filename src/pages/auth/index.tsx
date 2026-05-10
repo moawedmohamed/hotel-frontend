@@ -1,4 +1,5 @@
 import { Facebook } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import loginVisual from "../../img/Gemini_Generated_Image_da896kda896kda89.png";
 import registerVisual from "../../img/Gemini_Generated_Image_jzp2fljzp2fljzp2.png";
 import { LoginForm } from "../../features/auth/components/LoginForm";
@@ -12,6 +13,8 @@ import { useAuthSwitcher } from "../../features/auth/components/authSwitcher.con
 
 const AuthContent = () => {
   const { mode } = useAuthSwitcher();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
   const isLogin = mode === "login";
 
   const showcaseImage = isLogin ? loginVisual : registerVisual;
@@ -104,6 +107,12 @@ const AuthContent = () => {
               </p>
               <div className="h-px flex-1 bg-[#d7d4ce]" />
             </div>
+
+            {notice && (
+              <div className="mb-6 rounded border border-[#e7d9b6] bg-[#fff7df] px-4 py-3 text-sm text-[#7a5a18]">
+                {notice}
+              </div>
+            )}
 
             <AuthSwitcher />
             {mode === "login" ? <LoginForm /> : <RegisterForm />}
