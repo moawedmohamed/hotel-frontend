@@ -2,7 +2,7 @@ export interface User {
   id: number;
   email: string;
   username?: string;
-  isVerified: boolean;
+  isAccountVerified: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -20,9 +20,7 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
-  firstName?: string;
-  lastName?: string;
-  name?: string;
+  username?: string;
 }
 
 export interface AuthReturnType {

@@ -4,7 +4,7 @@ export const useAuth = () => {
   const {
     user,
     token,
-    isAuthenticated,
+    isAccountVerified,
     setSession,
     clearSession,
   } = useAuthStore();
@@ -12,7 +12,7 @@ export const useAuth = () => {
   return {
     user,
     token,
-    isAuthenticated,
+    isAccountVerified,
     setSession,
     clearSession,
   };

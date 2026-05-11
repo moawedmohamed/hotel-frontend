@@ -61,10 +61,10 @@ export const RegisterForm = () => {
           type="text"
           placeholder="Johnathan Sterling"
           className="h-11 rounded-none border-x-0 border-t-0 border-b-[#cfd2d8] bg-[#eeecea] px-3 text-[#384151] placeholder:text-[#a2a7b0] focus:border-b-[#9ca3af]"
-          {...register("fullname", {
+          {...register("username", {
             required: "Name is required",
           })}
-          error={errors.fullname?.message}
+          error={errors.username?.message}
         />
 
         <Input

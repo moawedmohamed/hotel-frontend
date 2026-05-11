@@ -1,17 +1,27 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useVerifyEmail } from "../hooks/useVerifyEmail";
+import { useResendTokenVerification } from "../hooks/useResendTokenVerification";
+import { Input } from "../../../shared/ui/Input";
+import { Button } from "../../../shared/ui/Button";
 
 export const VerifyEmailPage = () => {
   const [params] = useSearchParams();
   const token = params.get("token");
+  const [email, setEmail] = useState("");
   const {
     mutate: verifyEmail,
     isPending,
     isSuccess,
     isError,
   } = useVerifyEmail();
-
+  const {
+    mutate: resendVerification,
+    isPending: isResending,
+    isSuccess: isResendSuccess,
+    isError: isResendError,
+    error: resendError,
+  } = useResendTokenVerification();
   useEffect(() => {
     if (!token) {
       return;
@@ -46,6 +56,36 @@ export const VerifyEmailPage = () => {
             <p className="text-lg font-semibold text-red-700">
               Invalid or expired token.
             </p>
+            <div className="space-y-3">
+              <Input
+                label="Email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              <Button
+                type="button"
+                loading={isResending}
+                disabled={!email.trim()}
+                onClick={() => resendVerification(email.trim())}
+                className="w-full"
+              >
+                Resend verification email
+              </Button>
+              {isResendSuccess && (
+                <p className="text-sm font-semibold text-green-700">
+                  Verification email sent. Please check your inbox.
+                </p>
+              )}
+              {isResendError && (
+                <p className="text-sm font-semibold text-red-700">
+                  {resendError instanceof Error
+                    ? resendError.message
+                    : "Unable to resend verification email."}
+                </p>
+              )}
+            </div>
             <Link
               className="text-sm font-semibold text-[#062648] underline"
               to="/auth"
