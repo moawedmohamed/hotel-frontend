@@ -128,7 +128,7 @@ const AsideFilter = ({
             Room Category
           </p>
           <div className="mt-3 space-y-2 text-sm text-[#2d2a26]">
-            {["Suite", "Single", "Double"].map((label) => (
+            {["Suite", "Single", "double"].map((label) => (
               <label
                 key={label}
                 className="flex items-center gap-3 rounded-2xl border border-transparent px-2 py-1 hover:border-[#e0d4c6]"

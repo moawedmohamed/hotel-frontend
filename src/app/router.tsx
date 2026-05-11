@@ -10,6 +10,11 @@ import Layout from "../pages/home/components/Layout";
 import SuitePage from "../pages/suite/SuitePage";
 import RoomDetailsPage from "../pages/suite/RoomDetailsPage";
 import { ProfilePage } from "../pages/profile";
+import {
+  PaymentCancelPage,
+  PaymentFailedPage,
+  PaymentSuccessPage,
+} from "../pages/payment";
 
 export const router = createBrowserRouter([
   {
@@ -69,6 +74,15 @@ export const router = createBrowserRouter([
           <ProtectedRoute>
             <ProfilePage />
           </ProtectedRoute>
+        ),
+      },
+      {
+        path: "payments/failed",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentFailedPage />
+          </PublicRoute>
         ),
       },
       {
