@@ -26,9 +26,9 @@ export const router = createBrowserRouter([
         index: true,
         errorElement: <RouteErrorPage />,
         element: (
-          <ProtectedRoute>
+          <PublicRoute>
             <HomePage />
-          </ProtectedRoute>
+          </PublicRoute>
         ),
       },
       {
@@ -74,6 +74,24 @@ export const router = createBrowserRouter([
           <ProtectedRoute>
             <ProfilePage />
           </ProtectedRoute>
+        ),
+      },
+      {
+        path: "payments/success",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentSuccessPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "payments/cancel",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentCancelPage />
+          </PublicRoute>
         ),
       },
       {
