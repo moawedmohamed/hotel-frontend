@@ -5,7 +5,8 @@ import { ContactPage } from "../pages/contact";
 import { RouteErrorPage } from "../pages/error";
 import { NotFoundPage } from "../pages/not-found";
 import { VerifyEmailPage } from "../features/auth/components/VerifyEmail";
-import { ProtectedRoute, PublicRoute } from "./routeGuards";
+cd
+import { PublicRoute } from "./routeGuards";
 import Layout from "../pages/home/components/Layout";
 import SuitePage from "../pages/suite/SuitePage";
 import RoomDetailsPage from "../pages/suite/RoomDetailsPage";
@@ -26,9 +27,9 @@ export const router = createBrowserRouter([
         index: true,
         errorElement: <RouteErrorPage />,
         element: (
-          <ProtectedRoute>
+          <PublicRoute>
             <HomePage />
-          </ProtectedRoute>
+          </PublicRoute>
         ),
       },
       {
@@ -71,9 +72,27 @@ export const router = createBrowserRouter([
         path: "profile",
         errorElement: <RouteErrorPage />,
         element: (
-          <ProtectedRoute>
+          <PublicRoute>
             <ProfilePage />
-          </ProtectedRoute>
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "payments/success",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentSuccessPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "payments/cancel",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentCancelPage />
+          </PublicRoute>
         ),
       },
       {

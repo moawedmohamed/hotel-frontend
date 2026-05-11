@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, Loader2, X } from "lucide-react";
 import type { AxiosError } from "axios";
 import { useCreateGuest } from "../hooks/useCreateGuest";
 import { useBookingStore } from "../store/bookingStore";
 import type { CreateGuestPayload } from "../types/guest.types";
 import { useCreateReservation } from "../../reservation/hooks/useCreateReservation";
 import { useAuthStore } from "../../auth/store/authStore";
+import { useCreateCheckoutSession } from "../../payment/hooks/useCreateCheckoutSession";
 
 interface ApiError {
   message?: string;
@@ -39,6 +40,12 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
     isSuccess: isSuccessReservation,
     reset: resetReservation,
   } = useCreateReservation();
+  const {
+    mutateAsync: createCheckoutSession,
+    isPending: isPendingCheckout,
+    error: errorCheckout,
+    reset: resetCheckout,
+  } = useCreateCheckoutSession();
   const { checkIn, checkOut, totalPrice, roomId } = useBookingStore();
   const user = useAuthStore((state) => state.user);
   const {
@@ -78,12 +85,23 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
 
       const guest = await mutateAsync(data);
       if (guest?.id && roomId && checkIn && checkOut) {
-        await createReservation({
+        const reservation = await createReservation({
           guestId: Number(guest.id),
           roomId,
           checkIn: new Date(checkIn),
           checkOut: new Date(checkOut),
         });
+        if (!reservation?.id) {
+          setFormError("Reservation could not be created. Please try again.");
+          return;
+        }
+        const session = await createCheckoutSession(Number(reservation.id));
+        const checkoutUrl = session?.url;
+        if (checkoutUrl) {
+          window.location.assign(checkoutUrl);
+          return;
+        }
+        setFormError("We could not start payment. Please try again.");
       }
       resetForm();
     } catch {
@@ -101,6 +119,15 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
         resolveError(errorReservation, "Reservation failed. Please try again."),
       )
     : null;
+  const checkoutErrorMessage = errorCheckout
+    ? truncateMessage(
+        resolveError(
+          errorCheckout,
+          "Payment session failed. Please try again.",
+        ),
+      )
+    : null;
+  const isSubmitting = isPending || isPendingReservation || isPendingCheckout;
 
   if (!isOpen) return null;
 
@@ -111,6 +138,7 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
         onClick={() => {
           reset();
           resetReservation();
+          resetCheckout();
           onClose();
         }}
         className="absolute inset-0 bg-[#1e1a14]/60 backdrop-blur-sm"
@@ -132,6 +160,7 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             onClick={() => {
               reset();
               resetReservation();
+              resetCheckout();
               onClose();
             }}
             className="rounded-full border border-[#eadcc7] bg-white p-2 text-[#7a5a2e] transition hover:border-[#c9a46a] hover:text-[#2b241c]"
@@ -233,9 +262,36 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             </div>
           )}
 
+          {checkoutErrorMessage && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600">
+                      Payment session failed
+                    </p>
+                    <p className="mt-1">{checkoutErrorMessage}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetCheckout}
+                  className="rounded-full border border-rose-200 bg-white p-1 text-rose-600 transition hover:border-rose-300"
+                  aria-label="Dismiss payment error"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {isSuccessReservation && (
             <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-              Reservation confirmed. We will contact you shortly.
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Reservation created. Redirecting to payment...</span>
+              </div>
             </div>
           )}
 
@@ -398,11 +454,19 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             <button
               type="submit"
               className="w-full rounded-full bg-[#c9a46a] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#2b241c] transition hover:bg-[#d7b783] disabled:opacity-60"
-              disabled={isPending || isPendingReservation}
+              disabled={isSubmitting}
             >
-              {isPending || isPendingReservation
-                ? "Saving..."
-                : "Confirm Reservation"}
+              {isSubmitting ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                  Redirecting
+                </span>
+              ) : (
+                "Continue to payment"
+              )}
             </button>
           </form>
         </div>

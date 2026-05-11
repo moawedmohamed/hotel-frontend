@@ -6,10 +6,10 @@ export const ProfilePage = () => {
   const { data: user, isLoading, isError } = useGetProfile();
   const navigate = useNavigate();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
-
+  console.log(user)
   const displayName =
     user?.username ||
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    [user?.username].filter(Boolean).join(" ") ||
     user?.email ||
     "Guest";
   const initials =
@@ -91,16 +91,12 @@ export const ProfilePage = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[#6c6358]">First name</span>
-                    <span className="font-medium">{user.firstName || "-"}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#6c6358]">Last name</span>
-                    <span className="font-medium">{user.lastName || "-"}</span>
+                    <span className="font-medium">{user.username || "-"}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-[#6c6358]">Verified</span>
                     <span className="font-medium">
-                      {user.isVerified ? "Yes" : "No"}
+                      {user.isAccountVerified ? "Yes" : "No"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">

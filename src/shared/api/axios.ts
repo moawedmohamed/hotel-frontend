@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { ENV } from '../config/env';
+import { useAuthStore } from '../../features/auth/store/authStore';
 
 const axiosInstance = axios.create({
   baseURL: `${ENV.API_BASE_URL}/api`,
@@ -46,7 +47,7 @@ axiosInstance.interceptors.response.use(
         console.log(err)
         localStorage.removeItem("token");
         localStorage.removeItem("refreshToken");
-        window.location.href = "/auth";
+        useAuthStore.getState().clearSession();
       }
     }
 
