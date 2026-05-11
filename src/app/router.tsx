@@ -5,7 +5,6 @@ import { ContactPage } from "../pages/contact";
 import { RouteErrorPage } from "../pages/error";
 import { NotFoundPage } from "../pages/not-found";
 import { VerifyEmailPage } from "../features/auth/components/VerifyEmail";
-cd
 import { PublicRoute } from "./routeGuards";
 import Layout from "../pages/home/components/Layout";
 import SuitePage from "../pages/suite/SuitePage";
