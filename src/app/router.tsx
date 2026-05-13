@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { AuthPage } from "../pages/auth";
 import { HomePage } from "../pages/home";
 import { ContactPage } from "../pages/contact";
+import { AboutPage } from "../pages/about";
 import { RouteErrorPage } from "../pages/error";
 import { NotFoundPage } from "../pages/not-found";
 import { VerifyEmailPage } from "../features/auth/components/VerifyEmail";
@@ -55,6 +56,15 @@ export const router = createBrowserRouter([
         element: (
           <PublicRoute>
             <ContactPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "about",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <AboutPage />
           </PublicRoute>
         ),
       },

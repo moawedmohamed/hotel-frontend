@@ -39,16 +39,12 @@ const RoomDetailsPage = () => {
 
   const [activeImage, setActiveImage] = useState(0);
   const [isGuestOpen, setIsGuestOpen] = useState(false);
-  const { checkIn, checkOut, setBooking } = useBookingStore();
+  const { checkIn, checkOut, setBooking,totalPrice} = useBookingStore();
 
   const nights = useMemo(
     () => calcNights(checkIn, checkOut),
     [checkIn, checkOut],
   );
-  const totalPrice = useMemo(() => {
-    if (!room?.price || nights === 0) return 0;
-    return Number(room.price) * nights;
-  }, [room?.price, nights]);
 
   useEffect(() => {
     if (room?.id) {
@@ -56,9 +52,9 @@ const RoomDetailsPage = () => {
     }
   }, [room?.id, setBooking]);
 
-  useEffect(() => {
-    setBooking({ totalPrice });
-  }, [totalPrice, setBooking]);
+ 
+
+
 
   const images = room?.images?.length ? room.images : [fallbackImage];
   const availabilityLabel = room?.isAvailable ? "Available" : "Maintenance";

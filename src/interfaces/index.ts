@@ -18,7 +18,7 @@ export interface FilterProps {
 }
 
 export interface reservationData {
-    guestId:number
+    guestId: number
     roomId: number
     checkIn: Date
     checkOut: Date

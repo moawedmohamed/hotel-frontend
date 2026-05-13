@@ -6,6 +6,7 @@ import {
   Twitter,
   Instagram,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
@@ -56,6 +57,11 @@ const Footer = () => {
               <a href="#experience" className="transition hover:text-[#3f3b36]">
                 Royal Experience
               </a>
+            </li>
+            <li>
+              <Link to="/about" className="transition hover:text-[#3f3b36]">
+                About Luxaria
+              </Link>
             </li>
             <li>
               <a href="#" className="transition hover:text-[#3f3b36]">
