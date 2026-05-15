@@ -14,7 +14,7 @@ export const AdminUsersPage = () => {
 
   const handleDeleteUser = async (userId: number) => {
     const confirmed = window.confirm(
-      "Delete this user? This action cannot be undone."
+      "Delete this user? This action cannot be undone.",
     );
     if (!confirmed) return;
     await deleteUser(userId);
