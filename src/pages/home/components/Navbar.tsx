@@ -9,7 +9,7 @@ const Navbar = () => {
   const { data: user } = useGetProfile();
   const navigate = useNavigate();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const fullName = [user?.username].filter(Boolean).join(" ");
   const displayName = fullName || user?.username || user?.email;
   const initials =
     displayName
@@ -83,14 +83,7 @@ const Navbar = () => {
         </div>
         {user ? (
           <div className="hidden items-center gap-4 md:flex">
-            {user.userType === "admin" ? (
-              <NavLink
-                to="/admin/dashboard"
-                className="rounded-full border border-[#d9cfc2] bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#3f3b36] transition hover:-translate-y-0.5 hover:border-[#c8b8a4] hover:bg-white hover:text-[#122741] hover:shadow-sm"
-              >
-                Admin
-              </NavLink>
-            ) : null}
+            
             <NavLink
               to="/profile"
               className="flex items-center gap-3 rounded-full border border-[#d9cfc2] bg-white/70 px-3 py-2 text-[#3f3b36] transition hover:border-[#c8b8a4] hover:bg-white"
