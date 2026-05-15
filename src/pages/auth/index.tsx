@@ -20,7 +20,7 @@ const AuthContent = () => {
   const showcaseImage = isLogin ? loginVisual : registerVisual;
 
   return (
-    <div className="min-h-screen bg-[#f4f2ef] p-3 md:p-6">
+    <div className="min-h-screen mt-20 bg-[#f4f2ef] p-3 md:p-6">
       <div
         className={`mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-7xl overflow-hidden border border-[#d8d3cb] bg-[#f6f4f1] shadow-[0_20px_60px_rgba(20,26,37,0.14)] md:min-h-[calc(100vh-3rem)] ${isLogin ? "md:flex-row" : "md:flex-row-reverse"}`}
       >

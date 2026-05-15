@@ -44,7 +44,7 @@ export const RegisterForm = () => {
   const errorMessage = error ? resolveRegisterError(error) : null;
 
   return (
-    <div>
+    <div className="mt-30">
       {errorMessage && (
         <div
           className="mb-6 flex items-center gap-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600"
