@@ -46,7 +46,8 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
     error: errorCheckout,
     reset: resetCheckout,
   } = useCreateCheckoutSession();
-  const { checkIn, checkOut, totalPrice, roomId } = useBookingStore();
+  const { checkIn, checkOut, totalPrice, roomId, setBooking } =
+    useBookingStore();
   const user = useAuthStore((state) => state.user);
   const {
     register,
@@ -90,6 +91,12 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
           roomId,
           checkIn: new Date(checkIn),
           checkOut: new Date(checkOut),
+        });
+        setBooking({
+          id: reservation.id,
+          guestId: reservation.guestId,
+          totalPrice: Number(reservation.totalPrice),
+          status: reservation.status,
         });
         if (!reservation?.id) {
           setFormError("Reservation could not be created. Please try again.");
@@ -186,7 +193,7 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
             </div>
             <div className="mt-4 flex items-center justify-between text-base font-semibold text-[#2b241c]">
               <span>Total</span>
-              <span>${formatPrice(totalPrice)}</span>
+              <span>${formatPrice(Number(totalPrice))}</span>
             </div>
           </div>
 

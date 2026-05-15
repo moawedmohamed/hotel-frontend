@@ -21,7 +21,7 @@ export const authApi = {
   },
 
   logout: async (): Promise<void> => {
-    await axiosInstance.post('/logout');
+    await axiosInstance.post('/users/logout');
   },
 
   getProfile: async (): Promise<AuthResponse['user']> => {

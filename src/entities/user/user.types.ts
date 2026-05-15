@@ -2,7 +2,9 @@ export interface User {
   id: number;
   email: string;
   username?: string;
+  userType: string;
   isAccountVerified: boolean;
+  profileImage?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -2,10 +2,13 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 interface BookingState {
+    id?: number;
+    guestId?: number;
+    roomId?: number | null;
+    totalPrice?: number;
+    status?: string;
     checkIn: string;
     checkOut: string;
-    totalPrice: number;
-    roomId: number | null;
 }
 
 interface BookingActions {
@@ -16,6 +19,9 @@ interface BookingActions {
 type BookingStore = BookingState & BookingActions;
 
 const initialState: BookingState = {
+    id: undefined,
+    guestId: undefined,
+    status: "",
     checkIn: "",
     checkOut: "",
     totalPrice: 0,

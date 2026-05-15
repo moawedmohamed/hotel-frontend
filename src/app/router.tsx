@@ -2,11 +2,11 @@ import { createBrowserRouter } from "react-router-dom";
 import { AuthPage } from "../pages/auth";
 import { HomePage } from "../pages/home";
 import { ContactPage } from "../pages/contact";
+import { AboutPage } from "../pages/about";
 import { RouteErrorPage } from "../pages/error";
 import { NotFoundPage } from "../pages/not-found";
 import { VerifyEmailPage } from "../features/auth/components/VerifyEmail";
-cd
-import { PublicRoute } from "./routeGuards";
+import { AdminRoute, ProtectedRoute, PublicRoute } from "./routeGuards";
 import Layout from "../pages/home/components/Layout";
 import SuitePage from "../pages/suite/SuitePage";
 import RoomDetailsPage from "../pages/suite/RoomDetailsPage";
@@ -16,6 +16,13 @@ import {
   PaymentFailedPage,
   PaymentSuccessPage,
 } from "../pages/payment";
+import { AdminDashboardPage } from "../pages/admin/dashboard";
+import { AdminReservationsPage } from "../pages/admin/reservations";
+import { AdminRoomsPage } from "../pages/admin/rooms";
+import { AdminReportsPage } from "../pages/admin/reports";
+import { AdminGuestsPage } from "../pages/admin/guests";
+import { AdminPaymentsPage } from "../pages/admin/payments";
+import { AdminUsersPage } from "../pages/admin/users";
 
 export const router = createBrowserRouter([
   {
@@ -60,6 +67,15 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "about",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <AboutPage />
+          </PublicRoute>
+        ),
+      },
+      {
         path: "rooms",
         errorElement: <RouteErrorPage />,
         element: (
@@ -74,6 +90,24 @@ export const router = createBrowserRouter([
         element: (
           <PublicRoute>
             <ProfilePage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "payments/success",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentSuccessPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "payments/cancel",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <PublicRoute>
+            <PaymentCancelPage />
           </PublicRoute>
         ),
       },
@@ -111,6 +145,83 @@ export const router = createBrowserRouter([
           <PublicRoute>
             <RoomDetailsPage />
           </PublicRoute>
+        ),
+      },
+      {
+        path: "admin/dashboard",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminDashboardPage />
+            </AdminRoute>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "admin/reservations",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminReservationsPage />
+            </AdminRoute>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "admin/rooms",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminRoomsPage />
+            </AdminRoute>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "admin/reports",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminReportsPage />
+            </AdminRoute>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "admin/guests",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminGuestsPage />
+            </AdminRoute>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "admin/users",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminUsersPage />
+            </AdminRoute>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "admin/payments",
+        errorElement: <RouteErrorPage />,
+        element: (
+          <ProtectedRoute>
+            <AdminRoute>
+              <AdminPaymentsPage />
+            </AdminRoute>
+          </ProtectedRoute>
         ),
       },
       {

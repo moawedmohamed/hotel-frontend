@@ -75,3 +75,13 @@ export const VerifiedRoute = ({ children }: RouteGuardProps) => {
 export const PublicRoute = ({ children }: RouteGuardProps) => {
   return <>{children}</>;
 };
+
+export const AdminRoute = ({ children }: RouteGuardProps) => {
+  const user = useAuthStore((state) => state.user);
+  console.log(user);
+  if (!user || user.userType !== "admin") {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+};
