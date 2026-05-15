@@ -4,6 +4,7 @@ import AdminLayout from "../components/AdminLayout";
 import { SectionHeader } from "../../../features/admin/components/SectionHeader";
 import { Pagination } from "../../../features/admin/components/Pagination";
 import { useAdminRooms } from "../../../features/admin/hooks/useAdminRooms";
+import { useCreateRoom } from "../../../features/admin/hooks/useCreateRoom";
 import { useUpdateRoom } from "../../../features/admin/hooks/useUpdateRoom";
 import { useToggleRoomAvailability } from "../../../features/admin/hooks/useToggleRoomAvailability";
 import { formatCurrency } from "../../../features/dashboard/utils/formatters";
@@ -17,8 +18,14 @@ export const AdminRoomsPage = () => {
   const [limit] = useState(10);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [formState, setFormState] = useState<Partial<Room>>({});
+  const [createState, setCreateState] = useState<Partial<Room>>({
+    type: "single",
+    isAvailable: true,
+    images: [],
+  });
 
   const { data, isLoading, isError } = useAdminRooms(page, limit, emptyFilters);
+  const { mutateAsync: createRoom, isPending: isCreating } = useCreateRoom();
   const { mutateAsync: updateRoom, isPending: isSaving } = useUpdateRoom();
   const { mutateAsync: toggleAvailability, isPending: isToggling } =
     useToggleRoomAvailability();
@@ -30,7 +37,7 @@ export const AdminRoomsPage = () => {
     setSelectedRoom(room);
     setFormState({
       title: room.title,
-      price: room.price,
+      price: Number(room.price),
       capacity: room.capacity,
       roomNumber: room.roomNumber,
       isAvailable: room.isAvailable,
@@ -45,13 +52,50 @@ export const AdminRoomsPage = () => {
     setFormState((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleCreateChange = (
+    field: keyof Room,
+    value: string | number | boolean | string[],
+  ) => {
+    setCreateState((prev) => ({ ...prev, [field]: value }));
+  };
+
   const handleSave = async () => {
     if (!selectedRoom) return;
     await updateRoom({ roomId: selectedRoom.id, data: formState });
   };
-
+  console.log(formState.price, typeof formState.price);
   const handleToggleAvailability = async (roomId: number) => {
     await toggleAvailability(roomId);
+  };
+
+  const handleCreateRoom = async () => {
+    const payload = {
+      title: createState.title ?? "",
+      description: createState.description ?? "",
+      price: Number(createState.price ?? 0),
+      capacity: Number(createState.capacity ?? 0),
+      roomNumber: Number(createState.roomNumber ?? 0),
+      hotelId: Number(createState.hotelId ?? 0),
+      type: String(createState.type ?? "single"),
+      isAvailable: Boolean(createState.isAvailable),
+      images: Array.isArray(createState.images) ? createState.images : [],
+    };
+
+    if (
+      !payload.title ||
+      !payload.price ||
+      !payload.capacity ||
+      !payload.roomNumber ||
+      !payload.hotelId ||
+      !payload.type
+    ) {
+      window.alert("Please fill required fields before creating the room.");
+      return;
+    }
+
+    await createRoom(payload);
+    setCreateState({ type: "single", isAvailable: true, images: [] });
+    setPage(1);
   };
 
   const availabilityBadge = (room: Room) => (
@@ -186,32 +230,133 @@ export const AdminRoomsPage = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#eadfd2] bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#7b6c5c]">
-              Edit room
-            </p>
-            <p className="mt-2 text-lg font-semibold text-[#1d2b3a]">
-              {selectedRoom ? selectedRoom.title : "Select a room"}
-            </p>
-            {selectedRoom ? (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-[#eadfd2] bg-white p-5 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#7b6c5c]">
+                Edit room
+              </p>
+              <p className="mt-2 text-lg font-semibold text-[#1d2b3a]">
+                {selectedRoom ? selectedRoom.title : "Select a room"}
+              </p>
+              {selectedRoom ? (
+                <div className="mt-6 space-y-4">
+                  <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                    Title
+                    <input
+                      value={String(formState.title ?? "")}
+                      onChange={(event) =>
+                        handleInputChange("title", event.target.value)
+                      }
+                      className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                    Price
+                    <input
+                      type="number"
+                      value={Number(formState.price ?? 0)}
+                      onChange={(event) =>
+                        handleInputChange("price", Number(event.target.value))
+                      }
+                      className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                    Capacity
+                    <input
+                      type="number"
+                      value={Number(formState.capacity ?? 1)}
+                      onChange={(event) =>
+                        handleInputChange(
+                          "capacity",
+                          Number(event.target.value),
+                        )
+                      }
+                      className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                    Room number
+                    <input
+                      type="number"
+                      value={Number(formState.roomNumber ?? 0)}
+                      onChange={(event) =>
+                        handleInputChange(
+                          "roomNumber",
+                          Number(event.target.value),
+                        )
+                      }
+                      className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                    Availability
+                    <select
+                      value={formState.isAvailable ? "available" : "occupied"}
+                      onChange={(event) =>
+                        handleInputChange(
+                          "isAvailable",
+                          event.target.value === "available",
+                        )
+                      }
+                      className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                    >
+                      <option value="available">Available</option>
+                      <option value="occupied">Occupied</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="w-full rounded-full bg-[#1d2b3a] px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white"
+                  >
+                    {isSaving ? "Saving" : "Save changes"}
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-6 text-sm text-[#6c6358]">
+                  Select a room from the table to edit its details.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#eadfd2] bg-white p-5 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#7b6c5c]">
+                Create room
+              </p>
+              <p className="mt-2 text-lg font-semibold text-[#1d2b3a]">
+                Add a new room
+              </p>
               <div className="mt-6 space-y-4">
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
                   Title
                   <input
-                    value={String(formState.title ?? "")}
+                    value={String(createState.title ?? "")}
                     onChange={(event) =>
-                      handleInputChange("title", event.target.value)
+                      handleCreateChange("title", event.target.value)
                     }
                     className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                  Description
+                  <textarea
+                    value={String(createState.description ?? "")}
+                    onChange={(event) =>
+                      handleCreateChange("description", event.target.value)
+                    }
+                    className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                    rows={3}
                   />
                 </label>
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
                   Price
                   <input
                     type="number"
-                    value={Number(formState.price ?? 0)}
+                    value={Number(createState.price ?? 0)}
                     onChange={(event) =>
-                      handleInputChange("price", Number(event.target.value))
+                      handleCreateChange("price", Number(event.target.value))
                     }
                     className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
                   />
@@ -220,9 +365,9 @@ export const AdminRoomsPage = () => {
                   Capacity
                   <input
                     type="number"
-                    value={Number(formState.capacity ?? 1)}
+                    value={Number(createState.capacity ?? 1)}
                     onChange={(event) =>
-                      handleInputChange("capacity", Number(event.target.value))
+                      handleCreateChange("capacity", Number(event.target.value))
                     }
                     className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
                   />
@@ -231,9 +376,9 @@ export const AdminRoomsPage = () => {
                   Room number
                   <input
                     type="number"
-                    value={Number(formState.roomNumber ?? 0)}
+                    value={Number(createState.roomNumber ?? 0)}
                     onChange={(event) =>
-                      handleInputChange(
+                      handleCreateChange(
                         "roomNumber",
                         Number(event.target.value),
                       )
@@ -242,11 +387,36 @@ export const AdminRoomsPage = () => {
                   />
                 </label>
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                  Hotel ID
+                  <input
+                    type="number"
+                    value={Number(createState.hotelId ?? 0)}
+                    onChange={(event) =>
+                      handleCreateChange("hotelId", Number(event.target.value))
+                    }
+                    className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                  Type
+                  <select
+                    value={String(createState.type ?? "single")}
+                    onChange={(event) =>
+                      handleCreateChange("type", event.target.value)
+                    }
+                    className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                  >
+                    <option value="single">Single</option>
+                    <option value="double">Double</option>
+                    <option value="suite">Suite</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
                   Availability
                   <select
-                    value={formState.isAvailable ? "available" : "occupied"}
+                    value={createState.isAvailable ? "available" : "occupied"}
                     onChange={(event) =>
-                      handleInputChange(
+                      handleCreateChange(
                         "isAvailable",
                         event.target.value === "available",
                       )
@@ -257,20 +427,32 @@ export const AdminRoomsPage = () => {
                     <option value="occupied">Occupied</option>
                   </select>
                 </label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#7b6c5c]">
+                  Images (comma separated URLs)
+                  <input
+                    value={(createState.images ?? []).join(", ")}
+                    onChange={(event) =>
+                      handleCreateChange(
+                        "images",
+                        event.target.value
+                          .split(",")
+                          .map((value) => value.trim())
+                          .filter(Boolean),
+                      )
+                    }
+                    className="mt-2 w-full rounded-xl border border-[#eadfd2] bg-[#fbf7f1] px-3 py-2 text-sm"
+                  />
+                </label>
                 <button
                   type="button"
-                  onClick={handleSave}
-                  disabled={isSaving}
+                  onClick={handleCreateRoom}
+                  disabled={isCreating}
                   className="w-full rounded-full bg-[#1d2b3a] px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white"
                 >
-                  {isSaving ? "Saving" : "Save changes"}
+                  {isCreating ? "Creating" : "Create room"}
                 </button>
               </div>
-            ) : (
-              <p className="mt-6 text-sm text-[#6c6358]">
-                Select a room from the table to edit its details.
-              </p>
-            )}
+            </div>
           </div>
         </div>
       </div>

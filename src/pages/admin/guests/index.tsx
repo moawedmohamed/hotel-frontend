@@ -27,7 +27,7 @@ export const AdminGuestsPage = () => {
   const handleDeleteGuest = async (guestId?: number | string) => {
     if (!guestId) return;
     const confirmed = window.confirm(
-      "Delete this guest? This will remove related reservations."
+      "Delete this guest? This will remove related reservations.",
     );
     if (!confirmed) return;
     await deleteGuest(Number(guestId));

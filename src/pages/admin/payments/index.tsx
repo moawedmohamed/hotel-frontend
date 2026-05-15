@@ -23,7 +23,7 @@ export const AdminPaymentsPage = () => {
 
   const handleDeletePayment = async (paymentId: number) => {
     const confirmed = window.confirm(
-      "Delete this payment record? This action cannot be undone."
+      "Delete this payment record? This action cannot be undone.",
     );
     if (!confirmed) return;
     await deletePayment(paymentId);
@@ -48,9 +48,7 @@ export const AdminPaymentsPage = () => {
           {isLoading ? (
             <p className="text-sm text-[#6c6358]">Loading payments...</p>
           ) : isError ? (
-            <p className="text-sm text-[#9b4a3b]">
-              Unable to load payments.
-            </p>
+            <p className="text-sm text-[#9b4a3b]">Unable to load payments.</p>
           ) : payments.length === 0 ? (
             <p className="text-sm text-[#6c6358]">No payments found.</p>
           ) : (
@@ -109,7 +107,11 @@ export const AdminPaymentsPage = () => {
           )}
 
           <div className="mt-6">
-            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       </div>

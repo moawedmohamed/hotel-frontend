@@ -48,7 +48,7 @@ export const AdminReservationsPage = () => {
 
   const handleDeleteReservation = async (reservationId: number) => {
     const confirmed = window.confirm(
-      "Delete this reservation? This action cannot be undone."
+      "Delete this reservation? This action cannot be undone.",
     );
     if (!confirmed) return;
     await deleteReservation(reservationId);
@@ -192,7 +192,9 @@ export const AdminReservationsPage = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteReservation(reservation.id)}
+                            onClick={() =>
+                              handleDeleteReservation(reservation.id)
+                            }
                             disabled={isDeleting}
                             className="rounded-full border border-[#efc1c1] bg-[#f7d7d7] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8b3d3d] disabled:cursor-not-allowed disabled:opacity-60"
                           >
