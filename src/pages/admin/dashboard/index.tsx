@@ -35,7 +35,7 @@ export const AdminDashboardPage = () => {
     isLoading: reservationsLoading,
     isError: reservationsError,
   } = useAdminReservations(1, 6);
-
+  console.log(reports)
   const recentReservations = useMemo(
     () => reservations?.data.slice(0, 4) ?? [],
     [reservations],

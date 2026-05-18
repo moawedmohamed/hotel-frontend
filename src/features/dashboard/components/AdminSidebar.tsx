@@ -7,7 +7,7 @@ import {
   CreditCard,
   UserRound,
   BarChart3,
-  Settings,
+  // Settings,
   LogOut,
 } from "lucide-react";
 
@@ -19,7 +19,7 @@ const navItems = [
   { label: "Users", to: "/admin/users", icon: UserRound },
   { label: "Payments", to: "/admin/payments", icon: CreditCard },
   { label: "Reports", to: "/admin/reports", icon: BarChart3 },
-  { label: "Settings", to: "/admin/settings", icon: Settings },
+  // { label: "Settings", to: "/admin/settings", icon: Settings },
 ];
 
 export const AdminSidebar = () => {

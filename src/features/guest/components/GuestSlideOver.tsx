@@ -1,4 +1,12 @@
 import { useEffect, useState } from "react";
+import {
+  addYears,
+  format,
+  isBefore,
+  isValid,
+  parseISO,
+  startOfDay,
+} from "date-fns";
 import { useForm } from "react-hook-form";
 import { AlertCircle, Loader2, X } from "lucide-react";
 import type { AxiosError } from "axios";
@@ -135,6 +143,13 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
       )
     : null;
   const isSubmitting = isPending || isPendingReservation || isPendingCheckout;
+  const basePassportDate = checkIn ? parseISO(checkIn) : new Date();
+  const passportMinDate = startOfDay(
+    addYears(isValid(basePassportDate) ? basePassportDate : new Date(),1),
+  );
+  const passportMinDateLabel = checkIn
+    ? "Passport expiry must be at least 1 year from check-in"
+    : "Passport expiry must be at least 1 year from today";
 
   if (!isOpen) return null;
 
@@ -429,10 +444,30 @@ export const GuestSlideOver = ({ isOpen, onClose }: GuestSlideOverProps) => {
               <label className="block text-xs uppercase tracking-[0.3em] text-[#c9a46a]">
                 Passport expiry
                 <input
+                  min={format(passportMinDate, "yyyy-MM-dd")}
                   type="date"
                   className="mt-2 w-full rounded-2xl border border-[#eadcc7] bg-white px-4 py-3 text-sm text-[#2b241c] outline-none transition focus:border-[#c9a46a]"
-                  {...register("passportExpiry")}
+                  {...register("passportExpiry", {
+                    validate: (value) => {
+                      if (!value) {
+                        return "Passport expiry is required";
+                      }
+                      const selected = parseISO(value);
+                      if (!isValid(selected)) {
+                        return "Invalid expiry date";
+                      }
+                      return (
+                        !isBefore(selected, passportMinDate) ||
+                        passportMinDateLabel
+                      );
+                    },
+                  })}
                 />
+                {errors.passportExpiry && (
+                  <p className="mt-1 text-xs text-red-500">
+                    {errors.passportExpiry.message}
+                  </p>
+                )}
               </label>
             </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   CalendarDays,
@@ -39,18 +39,45 @@ const RoomDetailsPage = () => {
 
   const [activeImage, setActiveImage] = useState(0);
   const [isGuestOpen, setIsGuestOpen] = useState(false);
-  const { checkIn, checkOut, setBooking,totalPrice} = useBookingStore();
+  const { checkIn, checkOut, setBooking } = useBookingStore();
+
+  const clearReservation = useCallback(
+    () => setBooking({ id: undefined, guestId: undefined, totalPrice: 0, status: "" }),
+    [setBooking],
+  );
+
+  const handleCheckInChange = useCallback(
+    (value: string) => {
+      clearReservation();
+      setBooking({ checkIn: value });
+    },
+    [clearReservation, setBooking],
+  );
+
+  const handleCheckOutChange = useCallback(
+    (value: string) => {
+      clearReservation();
+      setBooking({ checkOut: value });
+    },
+    [clearReservation, setBooking],
+  );
 
   const nights = useMemo(
     () => calcNights(checkIn, checkOut),
     [checkIn, checkOut],
   );
 
+  const totalPrice = useMemo(
+    () => (room?.price ?? 0) * nights,
+    [room?.price, nights],
+  );
+
   useEffect(() => {
     if (room?.id) {
+      clearReservation();
       setBooking({ roomId: room.id });
     }
-  }, [room?.id, setBooking]);
+  }, [room?.id, clearReservation, setBooking]);
 
  
 
@@ -107,7 +134,7 @@ const RoomDetailsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f4ee] text-[#2b241c]">
+    <div className="mt-5 min-h-screen bg-[#f8f4ee] text-[#2b241c]">
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
         <section className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-6">
@@ -268,7 +295,7 @@ const RoomDetailsPage = () => {
                       type="date"
                       value={checkIn}
                       onChange={(event) =>
-                        setBooking({ checkIn: event.target.value })
+                        handleCheckInChange(event.target.value)
                       }
                       className="w-full bg-transparent text-sm text-[#2b241c] outline-none"
                     />
@@ -282,7 +309,7 @@ const RoomDetailsPage = () => {
                       type="date"
                       value={checkOut}
                       onChange={(event) =>
-                        setBooking({ checkOut: event.target.value })
+                        handleCheckOutChange(event.target.value)
                       }
                       className="w-full bg-transparent text-sm text-[#2b241c] outline-none"
                     />
@@ -297,7 +324,7 @@ const RoomDetailsPage = () => {
                 </div>
                 <div className="mt-2 flex items-center justify-between">
                   <span>Nights</span>
-                  <span>{nights || "-"}</span>
+                  <span>{nights > 0 ? nights : "-"}</span>
                 </div>
                 <div className="mt-4 flex items-center justify-between text-base font-semibold">
                   <span>Total</span>
